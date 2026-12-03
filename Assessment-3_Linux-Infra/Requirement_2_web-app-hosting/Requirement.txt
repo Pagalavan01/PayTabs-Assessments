@@ -1,0 +1,236 @@
+# Requirement 2 – Web Application Hosting
+
+## 1. Objective
+
+To install and configure the Nginx web server on Ubuntu Linux, deploy a sample website, configure a custom hostname, and enable access and error logging.
+
+The deployment is validated by accessing the website through localhost, the server IP address, and the configured custom hostname.
+
+## 2. Environment Details
+
+| Component         | Configuration 		 |
+|-------------------|----------------------------|
+| Operating System  | Ubuntu Linux 		 |
+| Web Server	    | Nginx 1.28.3 		 |
+| Web Server Port   | 80 (HTTP) 		 |
+| Website Directory | `/var/www/assessment-site` |
+| Website File      | `index.html` 		 |
+| Custom Hostname   | `assessment.local` 	 |
+| Server IP Address | `10.0.2.15` 		 |
+
+## 3. Nginx Installation and Configuration
+
+Nginx was installed using the Ubuntu package manager.
+
+**Commands executed:**
+
+```bash
+sudo apt update
+sudo apt install nginx -y
+sudo systemctl start nginx
+sudo systemctl enable nginx
+```
+
+The Nginx service status was verified using:
+
+```bash
+sudo systemctl status nginx
+```
+
+The service was confirmed to be active and running.
+
+## 4. Sample Website Deployment
+
+A dedicated directory was created to host the sample website.
+
+```bash
+sudo mkdir -p /var/www/assessment-site
+```
+
+An HTML file named `index.html` was created inside the directory.
+
+**Website location:**
+
+`/var/www/assessment-site/index.html`
+
+The sample webpage displays the following information:
+
+- Welcome to My Web Server!
+- Web Application Hosting – Requirement 2
+- Server: Ubuntu Linux
+- Web Server: Nginx
+- Status: Successfully Deployed
+
+The website was configured to use `index.html` as its default index page.
+
+## 5. Nginx Server Block Configuration
+
+A custom Nginx server block was created at:
+
+`/etc/nginx/sites-available/assessment-site`
+
+**Configuration:**
+
+```nginx
+server {
+    listen 80;
+    listen [::]:80;
+
+    server_name assessment.local;
+
+    root /var/www/assessment-site;
+    index index.html;
+
+    access_log /var/log/nginx/assessment_access.log;
+    error_log /var/log/nginx/assessment_error.log;
+
+    location / {
+        try_files $uri $uri/ =404;
+    }
+}
+```
+
+The configuration was enabled using a symbolic link:
+
+```bash
+sudo ln -s /etc/nginx/sites-available/assessment-site /etc/nginx/sites-enabled/
+```
+
+The default Nginx website configuration was disabled:
+
+```bash
+sudo rm /etc/nginx/sites-enabled/default
+```
+
+The Nginx configuration was tested and reloaded:
+
+```bash
+sudo nginx -t
+sudo systemctl reload nginx
+```
+
+The configuration test completed successfully.
+
+## 6. Custom Hostname Configuration
+
+The custom hostname `assessment.local` was configured by modifying the Ubuntu hosts file.
+
+**File location:**
+
+`/etc/hosts`
+
+The following entry was added:
+
+```text
+127.0.0.1    assessment.local
+```
+
+Hostname resolution was verified using:
+
+```bash
+getent hosts assessment.local
+```
+
+The hostname successfully resolved to `127.0.0.1`.
+
+The website was accessed successfully through:
+
+`http://assessment.local`
+
+## 7. Access Log Configuration
+
+Nginx access logging was configured at:
+
+`/var/log/nginx/assessment_access.log`
+
+The access log records incoming HTTP requests, including client IP addresses, timestamps, request methods, response status codes, and browser information.
+
+The access log was verified using:
+
+```bash
+sudo tail -n 10 /var/log/nginx/assessment_access.log
+```
+
+Successful requests were recorded with HTTP status code `200`.
+
+## 8. Error Log Configuration
+
+Nginx error logging was configured at:
+
+`/var/log/nginx/assessment_error.log`
+
+To verify error logging, a temporary file was created with restricted permissions.
+
+```bash
+sudo touch /var/www/assessment-site/private.html
+sudo chmod 000 /var/www/assessment-site/private.html
+```
+
+A request was made to access the restricted file:
+
+```bash
+curl http://assessment.local/private.html
+```
+
+The server returned an HTTP `403 Forbidden` response.
+
+The error log was inspected using:
+
+```bash
+sudo tail -n 10 /var/log/nginx/assessment_error.log
+```
+
+The log successfully recorded a `Permission denied` error.
+
+After verification, the temporary file was removed:
+
+```bash
+sudo chmod 644 /var/www/assessment-site/private.html
+sudo rm /var/www/assessment-site/private.html
+```
+
+## 9. Website Validation
+
+The deployed website was tested using the following commands.
+
+**Custom hostname:**
+
+```bash
+curl -I http://assessment.local
+```
+
+**Localhost:**
+
+```bash
+curl -I http://localhost
+```
+
+**Server IP address:**
+
+```bash
+curl -I http://10.0.2.15
+```
+
+All three requests returned HTTP `200 OK`, confirming that the website was accessible through the configured hostname, localhost, and server IP address.
+
+## 10. Screenshots and Evidence
+
+The following screenshots document the implementation and validation.
+
+| Screenshot                        | Description                                   |
+|-----------------------------------|-----------------------------------------------|
+| 01-nginx-service-status.png       | Nginx service showing active (running) status |
+| 02-sample-website.png		    | Sample website displayed in Firefox           |
+| 03-nginx-server-configuration.png | Nginx server block configuration              |
+| 04-access-logs.png 		    | Access log showing recorded HTTP requests     |
+| 05-error-logs.png 		    | Error log showing the permission-denied entry |
+| 06-nginx-config-validation.png    | Successful Nginx configuration test           |
+| 07-website-access-validation.png  | Hostname, localhost, and server IP validation |
+
+## 11. Conclusion
+
+Nginx was successfully installed and configured on Ubuntu Linux to host a sample website.
+
+A custom hostname, `assessment.local`, was configured, and separate access and error log files were established and verified.
+
+The deployment was successfully validated through localhost, the server IP address, and the custom hostname. The Nginx service remained active, and the website returned HTTP `200 OK` responses for all three access methods.
